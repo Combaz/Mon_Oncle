@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mon Oncle</title>
+  <meta name="description" content="Le cinéma de quartier de Laurent : quiz, jeux, devinettes, néologismes et une nouvelle à écrire scène après scène.">
+  <meta name="theme-color" content="#120c09">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="preload" href="fonts/limelight-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <main id="app" aria-live="polite"></main>
+  <noscript>Cette application a besoin de JavaScript pour projeter ses films.</noscript>
+  <script>
+    // Aperçu local uniquement : http://localhost:8765/?reset relance l'app comme une première fois
+    if (/[?&]reset\b/.test(location.search) && ["localhost", "127.0.0.1"].includes(location.hostname)) {
+      localStorage.removeItem("monOncle.v1"); sessionStorage.clear();
+      history.replaceState(null, "", location.pathname);
+    }
+  </script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

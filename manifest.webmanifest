@@ -1,0 +1,19 @@
+{
+  "name": "Mon Oncle",
+  "short_name": "Mon Oncle",
+  "description": "Le cinéma de quartier de Laurent : quiz, jeux, devinettes, néologismes et défis d'écriture.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "id": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#120c09",
+  "theme_color": "#120c09",
+  "categories": ["games", "entertainment", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
