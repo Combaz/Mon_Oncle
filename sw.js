@@ -1,6 +1,6 @@
 // Service worker de « Mon Oncle » : l'app marche hors connexion.
 // Pour publier une mise à jour : changer VERSION, puis envoyer les fichiers sur GitHub.
-const VERSION = "mon-oncle-v2.0.0";
+const VERSION = "mon-oncle-v2.1.0";
 const FILES = [
   "./", "./index.html", "./manifest.webmanifest", "./css/style.css",
   "./js/app.js", "./js/store.js", "./js/ui.js", "./js/sound.js", "./js/frebugue.js", "./js/partie.js", "./js/art.js", "./js/pdf.js",

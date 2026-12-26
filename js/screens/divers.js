@@ -6,6 +6,11 @@ import { QUESTIONS } from "../data/quiz.js";
 import { DEVINETTES } from "../data/devinettes.js";
 
 // ---------------- Ouverture ----------------
+const dejaInstallee = () => matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const aideInstallation = () => modal(/iPhone|iPad/.test(navigator.userAgent)
+  ? `<h3>Installer Mon Oncle</h3><p>Dans Safari, touche le bouton <b>Partager</b>, puis <b>Sur l'écran d'accueil</b>.</p>`
+  : `<h3>Installer Mon Oncle</h3><p>Dans Chrome, touche le menu <b>⋮</b> en haut à droite, puis <b>Ajouter à l'écran d'accueil</b> ou <b>Installer l'application</b>.</p><p class="small muted">Si l'icône Mon Oncle est déjà sur ton téléphone, c'est que tout est prêt.</p>`, [{ label: "Compris", value: true }]);
+
 export function introScreen() {
   return {
     html: `<div class="intro" id="intro">
@@ -17,7 +22,32 @@ export function introScreen() {
       const later = (fn, ms) => timers.push(setTimeout(fn, ms));
       const finish = () => {
         if (done) return; done = true; timers.forEach(clearTimeout); clearInterval(sweep);
-        S.introSeen = true; save(); checkTrophies(); go("#/");
+        lettre();
+      };
+      // Dernier carton : le mot de Julien et l'installation (aussi atteint avec « Passer »)
+      const entrer = () => { S.introSeen = true; save(); sfx.projector(8); checkTrophies(); go("#/"); };
+      const lettre = () => {
+        box.classList.add("defile"); box.scrollTop = 0;
+        box.innerHTML = `<div class="lettre"><div class="paper"><h2>Joyeux Noël, mon oncle !</h2>
+          <p>Voici ton cadeau : un petit cinéma de quartier qui tient dans la poche, fabriqué rien que pour toi.</p>
+          <p>Au programme : des quiz, des jeux, des devinettes, des mots qui n'existent pas (encore), et même une nouvelle à écrire, scène après scène.</p>
+          <p>Prends ton ticket, installe-toi bien : la séance dure aussi longtemps que tu veux.</p>
+          <p class="sig">— Julien</p></div>
+          <div class="stack" id="choix"></div></div>`;
+        const choix = $("#choix", box);
+        const boutonEntrer = (cls, label) => { choix.insertAdjacentHTML("beforeend", `<button class="btn block ${cls}" id="enter">${label}</button>`); $("#enter", choix).onclick = entrer; };
+        if (dejaInstallee()) return boutonEntrer("", "Entrer dans la salle");
+        choix.innerHTML = `<button class="btn block" id="inst">📲 Installer l'application</button><p class="small muted center">Elle aura son icône sur ton téléphone et marchera même sans Internet.</p>`;
+        boutonEntrer("ghost", "Entrer sans installer");
+        $("#inst", choix).onclick = async () => {
+          const p = install.prompt; if (!p) return aideInstallation();
+          install.prompt = null; p.prompt();
+          const { outcome } = await p.userChoice;
+          if (outcome !== "accepted") return;
+          S.introSeen = true; save(); // l'app installée s'ouvrira directement dans le hall
+          choix.innerHTML = `<p class="center">🎉 C'est parti ! L'icône <b>Mon Oncle</b> arrive sur ton écran d'accueil dans quelques instants.</p>`;
+          boutonEntrer("", "Entrer dans la salle");
+        };
       };
       $("#admit", root).onclick = () => {
         unlock(); sfx.projector(30);
@@ -38,8 +68,8 @@ export function introScreen() {
           $("#skip", root).onclick = finish;
         }, 6000);
         later(() => {
-          box.innerHTML = `<div><div class="dedicace">« Pour mon oncle, cultivé, passionné, et un peu fou. »<div class="sig">— Julien</div></div><div class="spacer"></div><div class="spacer"></div><button class="btn" id="enter">Entrer dans la salle</button></div>`;
-          $("#enter", root).onclick = () => { sfx.projector(8); finish(); };
+          box.innerHTML = `<div><div class="dedicace">« Pour mon oncle, cultivé, passionné, et un peu fou. »<div class="sig">— Julien</div></div><div class="spacer"></div><div class="spacer"></div><button class="btn" id="enter">Continuer</button></div>`;
+          $("#enter", root).onclick = finish;
         }, 9500);
       };
       return () => { timers.forEach(clearTimeout); clearInterval(sweep); };
@@ -167,7 +197,7 @@ function reglages() {
       </div>
       <h2 class="section">Zone dangereuse</h2>
       <button class="btn block ghost" id="reset" style="color:#f08a7f;border-color:#7a151c">Tout effacer et recommencer</button>
-      <p class="center small muted" style="margin-top:28px">Mon Oncle · version 2.0 · Noël 2026<br>Une production Julien, pour Laurent.</p>`,
+      <p class="center small muted" style="margin-top:28px">Mon Oncle · version 2.1 · Noël 2026<br>Une production Julien, pour Laurent.</p>`,
     mount(root) {
       $("#snd", root).onclick = (e) => { setSound(!S.sound); e.target.textContent = S.sound ? "Activés" : "Coupés"; e.target.classList.toggle("ghost", !S.sound); if (S.sound) sfx.good(); };
       $("#exp", root).onclick = async () => {

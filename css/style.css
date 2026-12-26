@@ -31,7 +31,11 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; padding: 0; overflow-x: hidden; }
+html, body { margin: 0; padding: 0; }
+/* Un seul conteneur défilant (html). Ne pas remettre overflow-x: hidden ni overscroll-behavior sur body :
+   il deviendrait un second conteneur et bloquerait le défilement au doigt dans Chrome. */
+html { overflow-x: hidden; overscroll-behavior-y: none; }
+body { overflow-x: clip; }
 body {
   font-family: "Lora", Georgia, serif;
   color: var(--text);
@@ -44,7 +48,6 @@ body {
   min-height: 100dvh;
   font-size: 17px;
   line-height: 1.5;
-  overscroll-behavior-y: none;
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -389,6 +392,14 @@ label.lbl { display: block; font-size: .8rem; font-weight: 700; letter-spacing: 
 .dedicace { max-width: 380px; border: 2px solid var(--gold-dk); outline: 1px solid var(--gold-dk); outline-offset: 5px; padding: 28px 22px; font-family: "Lora", serif; font-style: italic; font-size: 1.35rem; line-height: 1.5; color: var(--cream); animation: fadeIn 1.4s ease; }
 .dedicace .sig { font-style: normal; font-family: "Limelight", serif; font-size: 1rem; color: var(--gold); margin-top: 16px; }
 .skip { position: absolute; right: 16px; bottom: calc(16px + var(--safe-bottom)); background: none; border: 1px solid #555; color: #aaa; border-radius: 999px; padding: 8px 14px; font-size: .85rem; }
+.intro.defile { overflow-y: auto; place-items: safe center; padding: calc(20px + var(--safe-top)) 20px calc(20px + var(--safe-bottom)); }
+.lettre { width: 100%; max-width: 400px; animation: fadeIn 1s ease; }
+.lettre .paper { text-align: left; padding: 22px 20px; }
+.lettre h2 { font-family: "Limelight", serif; font-size: 1.65rem; line-height: 1.15; color: var(--velvet-dk); text-align: center; text-wrap: balance; margin-bottom: 14px; }
+.lettre .paper p { margin: 0 0 12px; }
+.lettre .stack p { margin-bottom: 0; }
+.lettre .paper .sig { font-family: "Limelight", serif; color: var(--velvet); text-align: right; margin: 0; }
+.lettre .stack { margin-top: 18px; }
 
 /* ---------- Frébugue ---------- */
 .fiche { background: #efe3c4; color: #2b1d12; border-radius: 6px; padding: 18px; box-shadow: inset 0 0 50px rgba(110,80,40,.35), var(--shadow); font-family: "Lora", serif; }
