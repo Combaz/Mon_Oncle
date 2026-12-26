@@ -18,7 +18,7 @@ export function introScreen() {
     </div>`,
     mount(root) {
       const box = $("#intro", root);
-      let timers = [], done = false, sweep = null;
+      let timers = [], done = false, sweep = null, arreter = null;
       const later = (fn, ms) => timers.push(setTimeout(fn, ms));
       const finish = () => {
         if (done) return; done = true; timers.forEach(clearTimeout); clearInterval(sweep);
@@ -39,15 +39,11 @@ export function introScreen() {
         if (dejaInstallee()) return boutonEntrer("", "Entrer dans la salle");
         choix.innerHTML = `<button class="btn block" id="inst">📲 Installer l'application</button><p class="small muted center">Elle aura son icône sur ton téléphone et marchera même sans Internet.</p>`;
         boutonEntrer("ghost", "Entrer sans installer");
-        $("#inst", choix).onclick = async () => {
-          const p = install.prompt; if (!p) return aideInstallation();
-          install.prompt = null; p.prompt();
-          const { outcome } = await p.userChoice;
-          if (outcome !== "accepted") return;
+        arreter = brancherInstallation($("#inst", choix), () => {
           S.introSeen = true; save(); // l'app installée s'ouvrira directement dans le hall
           choix.innerHTML = `<p class="center">🎉 C'est parti ! L'icône <b>Mon Oncle</b> arrive sur ton écran d'accueil dans quelques instants.</p>`;
           boutonEntrer("", "Entrer dans la salle");
-        };
+        });
       };
       $("#admit", root).onclick = () => {
         unlock(); sfx.projector(30);
@@ -72,9 +68,47 @@ export function introScreen() {
           $("#enter", root).onclick = finish;
         }, 9500);
       };
-      return () => { timers.forEach(clearTimeout); clearInterval(sweep); };
+      return () => { timers.forEach(clearTimeout); clearInterval(sweep); arreter?.(); };
     },
   };
+}
+
+// Chrome n'autorise l'installation qu'après environ 30 s passées sur la page : on patiente au lieu d'afficher une notice.
+function brancherInstallation(btn, onOk) {
+  const LABEL = btn.textContent;
+  let tic = null;
+  const stop = () => { clearInterval(tic); tic = null; document.removeEventListener("installable", pret); };
+  const repos = (label) => { stop(); btn.disabled = false; btn.textContent = label; };
+  const lancer = async () => {
+    const p = install.prompt; install.prompt = null;
+    try {
+      p.prompt(); const { outcome } = await p.userChoice;
+      if (outcome === "accepted") { stop(); onOk(); } else repos(LABEL);
+    } catch { repos(LABEL); aideInstallation(); }
+  };
+  // La fenêtre de Chrome exige un toucher récent ; sinon le bouton redevient actif et un toucher suffit
+  function pret() { repos("📲 C'est prêt : installer !"); if (navigator.userActivation?.isActive) lancer(); }
+  btn.onclick = async () => {
+    if (install.prompt) return lancer();
+    if (!("onbeforeinstallprompt" in window)) {
+      if (!/Android/.test(navigator.userAgent)) return aideInstallation();
+      if (await modal("<h3>Direction Chrome</h3><p>Ce navigateur ne sait pas installer l'application. Ouvre-la dans Chrome, et le bouton fera le reste.</p>", [{ label: "Ouvrir dans Chrome", value: true }, { label: "Plus tard", value: false, cls: "ghost" }]))
+        location.href = `intent://${location.host}${location.pathname}#Intent;scheme=https;package=com.android.chrome;end`;
+      return;
+    }
+    btn.disabled = true;
+    const apps = await navigator.getInstalledRelatedApps?.().catch(() => []);
+    if (apps?.length) { repos(LABEL); return modal("<h3>Déjà installée !</h3><p>L'icône <b>Mon Oncle</b> est sur ton téléphone : ouvre l'application depuis là.</p>", [{ label: "Compris", value: true }]); }
+    if (install.prompt) return repos("📲 C'est prêt : installer !");
+    const fin = Math.max(performance.now(), 30000), abandon = fin + 15000;
+    const maj = () => {
+      if (performance.now() > abandon) { repos(LABEL); return aideInstallation(); }
+      const s = Math.ceil((fin - performance.now()) / 1000);
+      btn.textContent = s > 0 ? `⏳ Installation prête dans ${s} s` : "⏳ Encore un instant…";
+    };
+    document.addEventListener("installable", pret); tic = setInterval(maj, 500); maj();
+  };
+  return stop;
 }
 
 // ---------------- Carnet ----------------
@@ -197,7 +231,7 @@ function reglages() {
       </div>
       <h2 class="section">Zone dangereuse</h2>
       <button class="btn block ghost" id="reset" style="color:#f08a7f;border-color:#7a151c">Tout effacer et recommencer</button>
-      <p class="center small muted" style="margin-top:28px">Mon Oncle · version 2.1 · Noël 2026<br>Une production Julien, pour Laurent.</p>`,
+      <p class="center small muted" style="margin-top:28px">Mon Oncle · version 2.1.1 · Noël 2026<br>Une production Julien, pour Laurent.</p>`,
     mount(root) {
       $("#snd", root).onclick = (e) => { setSound(!S.sound); e.target.textContent = S.sound ? "Activés" : "Coupés"; e.target.classList.toggle("ghost", !S.sound); if (S.sound) sfx.good(); };
       $("#exp", root).onclick = async () => {

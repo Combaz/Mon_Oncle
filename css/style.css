@@ -400,6 +400,7 @@ label.lbl { display: block; font-size: .8rem; font-weight: 700; letter-spacing: 
 .lettre .stack p { margin-bottom: 0; }
 .lettre .paper .sig { font-family: "Limelight", serif; color: var(--velvet); text-align: right; margin: 0; }
 .lettre .stack { margin-top: 18px; }
+.lettre .btn[disabled] { opacity: .8; }
 
 /* ---------- Frébugue ---------- */
 .fiche { background: #efe3c4; color: #2b1d12; border-radius: 6px; padding: 18px; box-shadow: inset 0 0 50px rgba(110,80,40,.35), var(--shadow); font-family: "Lora", serif; }

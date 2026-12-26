@@ -10,6 +10,7 @@
   "orientation": "portrait",
   "background_color": "#120c09",
   "theme_color": "#120c09",
+  "related_applications": [{ "platform": "webapp", "url": "manifest.webmanifest" }],
   "categories": ["games", "entertainment", "education"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
